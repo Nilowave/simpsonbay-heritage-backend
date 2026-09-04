@@ -42,5 +42,8 @@
     "node": "14.21.3",
     "npm": "^6.0.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "resolutions": {
+    "immutable": "4.3.9"
+  }
 }
