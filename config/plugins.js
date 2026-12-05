@@ -5,10 +5,7 @@ module.exports = ({ env }) => ({
       apiKey: env("RESEND_API_KEY"),
     },
     settings: {
-      defaultFrom: {
-        email: "info@simpsonbay-heritage.com",
-        name: "Simpsonbay Heritage",
-      },
+      defaultFrom: "Simpsonbay Heritage <info@simpsonbay-heritage.com>",
       defaultReplyTo: "info@simpsonbay-heritage.com",
       testAddress: "info@simpsonbay-heritage.com",
     },
