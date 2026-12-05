@@ -7,6 +7,14 @@
       "config": {
         "policies": []
       }
+    },
+    {
+      "method": "POST",
+      "path": "/resend-invite/:id",
+      "handler": "copylink.resendInvite",
+      "config": {
+        "policies": ["admin::isAuthenticatedAdmin"]
+      }
     }
   ]
 }

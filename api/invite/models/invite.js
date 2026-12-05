@@ -10,9 +10,8 @@ const { findInvite } = require("../../group-invite/controllers/group-invite");
 module.exports = {
   lifecycles: {
     beforeCreate: async (data) => {
-      const invites = await strapi.services.invite.find();
-      const exists = invites.filter((invite) => invite.email === data.email);
-      if (exists.length) {
+      const existing = await strapi.services.invite.findOne({ email: data.email });
+      if (existing) {
         throw strapi.errors.badRequest("This email has already been invited");
       }
 
@@ -24,34 +23,19 @@ module.exports = {
       data.code = uuid;
       data.invite_link = link;
 
-      await strapi.plugins["email"].services.email
-        .send({
-          to: data.email,
-          subject: "You're invited to Simpsonbay Heritage",
-          text: [
-            "You have been invited to join Simpsonbay Heritage.",
-            "",
-            `Complete your registration using this link: ${link}`,
-          ].join("\n"),
-          html: [
-            `<div style="font-family: Arial, sans-serif; line-height: 1.6; color: #222; max-width: 600px; margin: 0 auto;">`,
-            `  <h2>You're invited to Simpsonbay Heritage</h2>`,
-            `  <p>You have been invited to create an account on Simpsonbay Heritage.</p>`,
-            `  <p style="margin: 24px 0;">`,
-            `    <a href="${link}" style="background-color: #1f2937; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block;">Complete Registration</a>`,
-            `  </p>`,
-            `  <p>Or copy and paste this link into your browser:</p>`,
-            `  <p><a href="${link}">${link}</a></p>`,
-            `</div>`,
-          ].join("\n"),
-        })
-        .then((res) => {
-          console.log("email send success", res);
-        })
-        .catch((err) => {
-          console.error(err);
-          console.log("error sending email", err.response ? err.response.body : err.message);
-        });
+      try {
+        const res = await strapi.services.invite.sendInviteEmail(data.email, link);
+        console.log("email send success", res);
+        data.email_sent = true;
+        data.email_sent_at = new Date().toISOString();
+        data.email_error = null;
+      } catch (err) {
+        console.error(err);
+        console.log("error sending email", err.response ? err.response.body : err.message);
+        data.email_sent = false;
+        data.email_sent_at = null;
+        data.email_error = err.message || "Failed to send invite email";
+      }
     },
   },
 };

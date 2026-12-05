@@ -29,6 +29,16 @@
     },
     "copylink": {
       "type": "copylink"
+    },
+    "email_sent": {
+      "type": "boolean",
+      "default": false
+    },
+    "email_sent_at": {
+      "type": "datetime"
+    },
+    "email_error": {
+      "type": "text"
     }
   }
 }
