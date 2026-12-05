@@ -27,17 +27,30 @@ module.exports = {
       await strapi.plugins["email"].services.email
         .send({
           to: data.email,
-          templateId: "d-3941c8bb26c9419dbd9a7a75199e0c63",
-          dynamic_template_data: {
-            register_link: link,
-          },
+          subject: "You're invited to Simpsonbay Heritage",
+          text: [
+            "You have been invited to join Simpsonbay Heritage.",
+            "",
+            `Complete your registration using this link: ${link}`,
+          ].join("\n"),
+          html: [
+            `<div style="font-family: Arial, sans-serif; line-height: 1.6; color: #222; max-width: 600px; margin: 0 auto;">`,
+            `  <h2>You're invited to Simpsonbay Heritage</h2>`,
+            `  <p>You have been invited to create an account on Simpsonbay Heritage.</p>`,
+            `  <p style="margin: 24px 0;">`,
+            `    <a href="${link}" style="background-color: #1f2937; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block;">Complete Registration</a>`,
+            `  </p>`,
+            `  <p>Or copy and paste this link into your browser:</p>`,
+            `  <p><a href="${link}">${link}</a></p>`,
+            `</div>`,
+          ].join("\n"),
         })
         .then((res) => {
           console.log("email send success", res);
         })
         .catch((err) => {
           console.error(err);
-          console.log("error sending email", err.response.body);
+          console.log("error sending email", err.response ? err.response.body : err.message);
         });
     },
   },

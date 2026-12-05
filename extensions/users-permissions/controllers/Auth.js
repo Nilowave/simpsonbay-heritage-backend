@@ -570,10 +570,32 @@ module.exports = {
       }
 
       //send custom welcome email here
+      const loginUrl = process.env.API_DOMAIN
+        ? `${process.env.API_DOMAIN}/login`
+        : "";
       await strapi.plugins["email"].services.email
         .send({
           to: user.email,
-          templateId: "d-91556ca256014872b1f08b637f00f576",
+          subject: "Welcome to Simpsonbay Heritage",
+          text: [
+            "Welcome to Simpsonbay Heritage!",
+            "",
+            `Your account (${user.email}) has been created.`,
+            loginUrl ? `Sign in here: ${loginUrl}` : "",
+          ]
+            .filter((line, idx) => idx < 3 || Boolean(line))
+            .join("\n"),
+          html: [
+            `<div style="font-family: Arial, sans-serif; line-height: 1.6; color: #222; max-width: 600px; margin: 0 auto;">`,
+            `  <h2>Welcome to Simpsonbay Heritage</h2>`,
+            `  <p>Your account (<strong>${user.email}</strong>) has been created and is ready to use.</p>`,
+            loginUrl
+              ? `  <p style="margin: 24px 0;"><a href="${loginUrl}" style="background-color: #1f2937; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block;">Sign In</a></p>`
+              : "",
+            `</div>`,
+          ]
+            .filter(Boolean)
+            .join("\n"),
         })
         .then((res) => {
           console.log("email send success", res);
